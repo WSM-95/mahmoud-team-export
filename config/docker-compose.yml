@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mahmoud-postgres:
+    image: postgres:15-alpine
+    container_name: mahmoud-postgres
+    environment:
+      POSTGRES_USER: mahmoud
+      POSTGRES_PASSWORD: mahmoud-metrics-2025
+      POSTGRES_DB: mahmoud_metrics
+    ports:
+      - "5432:5432"
+    volumes:
+      - mahmoud-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mahmoud"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  mahmoud-redis:
+    image: redis:7-alpine
+    container_name: mahmoud-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - mahmoud-cache:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  mahmoud-data:
+    driver: local
+  mahmoud-cache:
+    driver: local
